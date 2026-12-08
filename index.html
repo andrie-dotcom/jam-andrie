@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Andrie Create – Jam Analog</title>
+<meta name="claude:search" content="Jam analog interaktif bermerek Andrie Create. Waktu bisa diatur dengan menggeser jarum jam dan menit, memasukkan jam manual, atau menyinkronkan ke waktu sekarang. Tampilan elegan dengan angka romawi dan jarum detik halus, mirip jam dinding klasik.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141311">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jam Andrie">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f4efe6; --ink:#1c1a17; --face:#fffaf0; --rim:#2b2620; --accent:#b8892b; --sec:#c0392b; --muted:#7a7266; --card:#ebe4d6;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141311; --ink:#f1ece0; --face:#1f1d1a; --rim:#d8c08a; --accent:#d8b062; --sec:#ff6b5b; --muted:#a39b8c; --card:#24211d; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141311; --ink:#f1ece0; --face:#1f1d1a; --rim:#d8c08a; --accent:#d8b062; --sec:#ff6b5b; --muted:#a39b8c; --card:#24211d; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;display:flex;flex-direction:column;align-items:center;padding:20px 16px 32px;gap:18px}
+h1{margin:0;font-size:13px;letter-spacing:.35em;text-transform:uppercase;color:var(--muted);font-weight:normal}
+svg{width:min(88vw,420px);height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.hand{cursor:grab}
+.hit{stroke:transparent;stroke-width:34;stroke-linecap:round}
+#digital{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:28px;letter-spacing:.08em}
+#status{font-size:13px;color:var(--muted);margin-top:-10px}
+.panel{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;width:min(92vw,420px)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row label{font-size:14px;color:var(--muted);flex:1 1 100%}
+input[type=time]{flex:1;min-width:140px;font:inherit;font-size:18px;padding:10px;border-radius:10px;border:1px solid var(--muted);background:var(--face);color:var(--ink)}
+button{font:inherit;font-size:15px;padding:10px 14px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);color:#1c1a17;font-weight:bold}
+button:active{transform:scale(.97)}
+#install{display:none}
+#offline{font-size:12px;color:var(--muted);margin-top:-12px}
+.tip{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0}
+#ring{position:fixed;inset:0;z-index:50;background:rgba(20,19,17,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;animation:flash 1s infinite}
+#ring[hidden]{display:none}
+#ring h2{margin:0;font-size:clamp(28px,8vw,48px);color:#f1ece0;line-height:1.2}
+#ring p{margin:0;color:#d8c08a;letter-spacing:.2em;text-transform:uppercase;font-size:13px}
+@keyframes flash{50%{background:rgba(120,30,20,.9)}}
+</style>
+</head>
+<body>
+<h1>Andrie Create</h1>
+<button id="install" class="primary">Pasang aplikasi</button>
+
+<svg id="clock" viewBox="-200 -200 400 400" role="img" aria-label="Jam analog Andrie Create">
+  <circle r="192" fill="var(--rim)"/>
+  <circle r="180" fill="var(--face)" stroke="var(--accent)" stroke-width="2"/>
+  <g id="ticks"></g>
+  <g id="nums" font-family="Georgia,serif" font-size="24" fill="var(--ink)" text-anchor="middle" dominant-baseline="central"></g>
+  <text y="-82" text-anchor="middle" font-family="Georgia,serif" font-size="19" letter-spacing="5" fill="var(--ink)" font-weight="bold">ANDRIE</text>
+  <text y="-60" text-anchor="middle" font-family="Georgia,serif" font-size="11" letter-spacing="9" fill="var(--accent)">CREATE</text>
+  <line x1="-30" x2="30" y1="-48" y2="-48" stroke="var(--accent)" stroke-width="1"/>
+
+  <g id="hourH" class="hand" data-hand="h"><line class="hit" x1="0" y1="0" x2="0" y2="-80"/><line x1="0" y1="14" x2="0" y2="-80" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/></g>
+  <g id="minH" class="hand" data-hand="m"><line class="hit" x1="0" y1="0" x2="0" y2="-125"/><line x1="0" y1="18" x2="0" y2="-125" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/></g>
+  <g id="secH" pointer-events="none"><line x1="0" y1="26" x2="0" y2="-142" stroke="var(--sec)" stroke-width="2.5" stroke-linecap="round"/><circle r="5" fill="var(--sec)"/></g>
+  <circle r="4" fill="var(--face)"/>
+</svg>
+
+<div id="digital">00:00:00</div>
+<div id="status">Berjalan</div>
+<div id="offline"></div>
+
+<div class="panel">
+  <div class="row">
+    <label for="t">Atur waktu</label>
+    <input id="t" type="time" step="1" value="10:10:00">
+    <button class="primary" id="setBtn">Atur</button>
+  </div>
+  <div class="row">
+    <button id="m1">−1 menit</button><button id="p1">+1 menit</button>
+    <button id="h1">−1 jam</button><button id="hp">+1 jam</button>
+  </div>
+  <div class="row">
+    <button id="pause">Jeda</button>
+    <button id="sync">Waktu sekarang</button>
+  </div>
+  <p class="tip">Tip: geser langsung jarum jam atau jarum menit dengan jari/mouse untuk mengatur waktu. Setelah diatur, jam terus berjalan dari waktu tersebut.</p>
+</div>
+
+<div class="panel">
+  <div class="row">
+    <label for="at">Alarm – suara “Hudang hudang, tong molor wae!”</label>
+    <input id="at" type="time" value="06:00">
+    <button class="primary" id="aSet">Pasang</button>
+  </div>
+  <div class="row">
+    <button id="aTest">Tes suara</button>
+    <button id="aOff">Matikan alarm</button>
+  </div>
+  <p class="tip" id="aStat">Alarm belum dipasang. Biarkan halaman ini tetap terbuka dan volume dinyalakan agar alarm berbunyi.</p>
+</div>
+
+<div id="ring" hidden>
+  <p>Alarm</p>
+  <h2>Hudang hudang,<br>tong molor wae!</h2>
+  <div class="row" style="justify-content:center">
+    <button class="primary" id="rStop">Matikan</button>
+    <button id="rSnooze" style="color:#f1ece0">Tunda 5 menit</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var svg=document.getElementById('clock');
+  var ticks=document.getElementById('ticks'), nums=document.getElementById('nums');
+  var NS='http://www.w3.org/2000/svg';
+  var roman=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+  for(var i=0;i<60;i++){
+    var big=i%5===0, a=i*6*Math.PI/180, r1=big?150:162, r2=172;
+    var l=document.createElementNS(NS,'line');
+    l.setAttribute('x1',Math.sin(a)*r1);l.setAttribute('y1',-Math.cos(a)*r1);
+    l.setAttribute('x2',Math.sin(a)*r2);l.setAttribute('y2',-Math.cos(a)*r2);
+    l.setAttribute('stroke',big?'var(--ink)':'var(--muted)');
+    l.setAttribute('stroke-width',big?3:1.2);
+    ticks.appendChild(l);
+  }
+  for(var k=0;k<12;k++){
+    var b=k*30*Math.PI/180, tx=document.createElementNS(NS,'text');
+    tx.setAttribute('x',Math.sin(b)*124);tx.setAttribute('y',-Math.cos(b)*124);
+    tx.setAttribute('font-size',k%3===0?'22':'17');
+    tx.textContent=roman[k];nums.appendChild(tx);
+  }
+
+  var offset=0, paused=false, frozen=null;
+  function now(){return paused?frozen:new Date(Date.now()+offset);}
+  function pad(n){return (n<10?'0':'')+n;}
+  var hH=document.getElementById('hourH'), mH=document.getElementById('minH'), sH=document.getElementById('secH');
+  var dig=document.getElementById('digital'), st=document.getElementById('status');
+
+  function render(){
+    var d=now(), s=d.getSeconds()+d.getMilliseconds()/1000, m=d.getMinutes()+s/60, h=(d.getHours()%12)+m/60;
+    hH.setAttribute('transform','rotate('+h*30+')');
+    mH.setAttribute('transform','rotate('+m*6+')');
+    sH.setAttribute('transform','rotate('+s*6+')');
+    dig.textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+    st.textContent=paused?'Dijeda':(Math.abs(offset)<1000?'Berjalan – waktu sekarang':'Berjalan – waktu diatur manual');
+    if(!paused)requestAnimationFrame(render);
+  }
+  function shift(ms){
+    if(paused){frozen=new Date(frozen.getTime()+ms);render();}
+    else{offset+=ms;}
+  }
+  function setTo(h,m,s){
+    var base=paused?frozen:new Date(Date.now()+offset), t=new Date(base);
+    t.setHours(h,m,s,0);
+    if(paused){frozen=t;render();}else{offset=t.getTime()-Date.now();}
+  }
+
+  document.getElementById('setBtn').onclick=function(){
+    var v=document.getElementById('t').value; if(!v)return;
+    var p=v.split(':').map(Number); setTo(p[0],p[1],p[2]||0);
+  };
+  document.getElementById('m1').onclick=function(){shift(-60000)};
+  document.getElementById('p1').onclick=function(){shift(60000)};
+  document.getElementById('h1').onclick=function(){shift(-3600000)};
+  document.getElementById('hp').onclick=function(){shift(3600000)};
+  document.getElementById('sync').onclick=function(){offset=0;paused=false;render();};
+  var pb=document.getElementById('pause');
+  pb.onclick=function(){
+    if(!paused){frozen=now();paused=true;pb.textContent='Lanjut';}
+    else{offset=frozen.getTime()-Date.now();paused=false;pb.textContent='Jeda';render();}
+    render();
+  };
+
+  // drag hands
+  var drag=null;
+  function angleOf(e){
+    var r=svg.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    var a=Math.atan2(e.clientX-cx,-(e.clientY-cy))*180/Math.PI;
+    return (a+360)%360;
+  }
+  function norm(x,half){var full=half*2;x=((x%full)+full)%full;return x>half?x-full:x;}
+  svg.addEventListener('pointerdown',function(e){
+    var g=e.target.closest&&e.target.closest('.hand');
+    if(!g)return;
+    drag=g.getAttribute('data-hand');
+    svg.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    var a=angleOf(e), d=now();
+    if(drag==='m'){
+      var cur=d.getMinutes()+d.getSeconds()/60;
+      shift(norm(a/6-cur,30)*60000);
+    }else{
+      var cur2=(d.getHours()%12)+d.getMinutes()/60+d.getSeconds()/3600;
+      shift(norm(a/30-cur2,6)*3600000);
+    }
+    if(paused)render();
+  });
+  function end(){drag=null;}
+  svg.addEventListener('pointerup',end);
+  svg.addEventListener('pointercancel',end);
+
+  // ===== Alarm =====
+  var alarm=null, ringing=false, lastKey='', actx=null;
+  var aStat=document.getElementById('aStat'), ringBox=document.getElementById('ring');
+  var PHRASE='Hudang hudang, tong molor wae!';
+  function beep(){
+    try{
+      actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+      if(actx.state==='suspended')actx.resume();
+      var o=actx.createOscillator(), g=actx.createGain();
+      o.type='square';o.frequency.value=880;g.gain.value=.15;
+      o.connect(g);g.connect(actx.destination);
+      o.start();o.stop(actx.currentTime+.25);
+    }catch(e){}
+  }
+  function speak(loop){
+    var hasTTS='speechSynthesis' in window && window.SpeechSynthesisUtterance;
+    function again(){ if(loop&&ringing)setTimeout(function(){speak(true)},700); }
+    if(!hasTTS){ beep(); if(loop&&ringing)setTimeout(function(){speak(true)},1500); return; }
+    try{
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(PHRASE);
+      u.lang='id-ID';u.rate=.95;u.pitch=1.1;u.volume=1;
+      u.onend=again;u.onerror=again;
+      speechSynthesis.speak(u);
+    }catch(e){ beep(); again(); }
+  }
+  function ring(){
+    ringing=true;ringBox.hidden=false;beep();speak(true);
+  }
+  function stopRing(){
+    ringing=false;ringBox.hidden=true;
+    try{speechSynthesis.cancel();}catch(e){}
+  }
+  function showAlarm(){
+    aStat.textContent=alarm?('Alarm aktif pukul '+pad(alarm.h)+':'+pad(alarm.m)+'. Biarkan halaman tetap terbuka dan volume menyala.'):'Alarm belum dipasang. Biarkan halaman ini tetap terbuka dan volume dinyalakan agar alarm berbunyi.';
+  }
+  document.getElementById('aSet').onclick=function(){
+    var v=document.getElementById('at').value; if(!v)return;
+    var p=v.split(':').map(Number);
+    alarm={h:p[0],m:p[1]};lastKey='';
+    beep(); // membuka izin audio browser
+    showAlarm();
+  };
+  document.getElementById('aOff').onclick=function(){alarm=null;stopRing();showAlarm();};
+  document.getElementById('aTest').onclick=function(){beep();speak(false);};
+  document.getElementById('rStop').onclick=stopRing;
+  document.getElementById('rSnooze').onclick=function(){
+    var t=new Date(now().getTime()+5*60000);
+    alarm={h:t.getHours(),m:t.getMinutes()};lastKey='';
+    stopRing();showAlarm();
+  };
+  setInterval(function(){
+    if(!alarm||ringing||paused)return;
+    var d=now();
+    if(d.getHours()===alarm.h&&d.getMinutes()===alarm.m){
+      var key=d.toDateString()+alarm.h+':'+alarm.m;
+      if(key!==lastKey){lastKey=key;ring();}
+    }
+  },300);
+
+  // ===== PWA: offline + pasang aplikasi =====
+  var offEl=document.getElementById('offline');
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register('sw.js').then(function(){
+      navigator.serviceWorker.ready.then(function(){offEl.textContent='✓ Siap dipakai offline';});
+    }).catch(function(){});
+  }
+  var deferred=null, ib=document.getElementById('install');
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;ib.style.display='inline-block';});
+  ib.onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.finally(function(){deferred=null;ib.style.display='none';});};
+  window.addEventListener('appinstalled',function(){ib.style.display='none';});
+
+  var d0=new Date();
+  document.getElementById('t').value=pad(d0.getHours())+':'+pad(d0.getMinutes())+':'+pad(d0.getSeconds());
+  render();
+})();
+</script>
+</body>
+</html>
